@@ -1,0 +1,6 @@
+/dist/
+/.openai/
+/.env
+/.env.*
+!/\.env.example
+*.tar.gz

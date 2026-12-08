@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="description" content="记录每天的一点积累。定投打卡、连续记录与微信战报。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./state.js"></script>
+  <script defer src="./sync-data.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./sync-client.js"></script>
+  <title>定投清单 v3</title>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div class="identity">
+        <button id="avatar-settings" class="avatar-button" aria-label="设置战报头像" title="设置战报头像">
+          <img id="avatar-image" src="./icon-192.png" width="44" height="44" alt="">
+          <span class="avatar-edit" aria-hidden="true">+</span>
+        </button>
+        <div><h1>定投清单</h1><time id="today"></time></div>
+      </div>
+      <div class="themes" role="group" aria-label="显示主题">
+        <button data-theme="paper">纸感</button>
+        <button data-theme="mono">黑白</button>
+        <button data-theme="dark">深夜</button>
+      </div>
+    </header>
+
+    <p id="storage-warning" class="warning" role="alert" hidden></p>
+
+    <div class="layout">
+      <section class="card checklist" aria-labelledby="checklist-heading">
+        <div class="heading"><h2 id="checklist-heading">今日定投</h2><button id="edit-habits" class="plain">编辑项目</button></div>
+        <div class="habit core">
+          <button class="habit-toggle" data-habit="0" aria-pressed="false">
+            <span class="mark" aria-hidden="true">✓</span>
+            <span><small id="core-prompt">核心必做 · 点击打卡</small><strong id="habit-0"></strong></span>
+            <span id="today-status" class="badge" hidden></span>
+          </button>
+        </div>
+        <p class="label">选做加分</p>
+        <div class="bonuses">
+          <div class="habit bonus">
+            <button class="habit-toggle" data-habit="1" aria-pressed="false"><span class="mark" aria-hidden="true">+</span><strong id="habit-1"></strong></button>
+          </div>
+          <div class="habit bonus">
+            <button class="habit-toggle" data-habit="2" aria-pressed="false"><span class="mark" aria-hidden="true">+</span><strong id="habit-2"></strong></button>
+          </div>
+        </div>
+        <label class="label" for="note">一句话启发 <span>· 选填</span></label>
+        <input id="note" placeholder="今天有什么启发？" maxlength="140">
+        <div class="actions">
+          <button id="copy" class="secondary" disabled>复制极简文案</button>
+          <button id="make-poster" class="primary" disabled>生成微信战报</button>
+        </div>
+      </section>
+
+      <section class="card activity" aria-labelledby="activity-heading">
+        <h2 id="activity-heading">定投进度</h2>
+        <div class="stats">
+          <div><div class="label">连续定投 <span id="stage" class="badge"></span></div><div class="number"><span id="streak">0</span><small> 天</small></div></div>
+          <div><div id="month-label" class="label">本月已打卡</div><div class="number"><span id="done">0</span><small> 天 · 目标 28 天</small></div></div>
+        </div>
+        <progress id="progress" max="28" value="0" aria-label="本月达标进度"></progress>
+        <p id="buffer" class="label"></p>
+        <div class="heat-heading">
+          <div><h3 id="heat-title">最近 28 天</h3><span id="range" class="label"></span></div>
+          <div class="paging">
+            <button id="older" aria-label="往前翻 28 天">‹</button>
+            <button id="newer" aria-label="往后翻 28 天">›</button>
+          </div>
+        </div>
+        <div id="heatmap" class="heatmap" aria-label="打卡热力图"></div>
+        <div class="legend"><span><i class="core-cell"></i>达标</span><span><i class="bonus-cell"></i>超额</span><span><i class="buffer-cell"></i>缓冲</span></div>
+      </section>
+
+      <section id="poster" class="card poster" aria-labelledby="poster-heading" hidden>
+        <div class="heading"><h2 id="poster-heading">微信战报</h2><button id="close-poster" class="plain">收起</button></div>
+        <p class="label">在微信内长按图片保存</p>
+        <img id="poster-image" alt="定投战报，含连续记录、月度进度和 28 天轨迹">
+        <a id="download" class="secondary">下载 PNG</a>
+      </section>
+    </div>
+
+    <footer>
+      <span>记录保存在此浏览器 · bymantou.com</span>
+      <div><button id="sync-open" class="plain">跨设备同步</button><button id="backup" class="plain">数据备份 / 恢复</button></div>
+    </footer>
+  </main>
+
+  <dialog id="sync-dialog" aria-labelledby="sync-title">
+    <div class="heading"><h2 id="sync-title">跨设备同步</h2><button class="plain" data-close>关闭</button></div>
+    <p class="label">登录后可同步打卡、项目名称和启发。头像和主题保存在本机。</p>
+    <form id="sync-login">
+      <label for="sync-email">邮箱</label>
+      <input id="sync-email" type="email" autocomplete="email" required maxlength="254">
+      <div class="actions"><button class="primary" id="sync-send">发送验证码</button></div>
+    </form>
+    <form id="sync-verify" hidden>
+      <label for="sync-code">邮箱验证码</label>
+      <input id="sync-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <div class="actions"><button class="primary" id="sync-sign-in">登录</button></div>
+    </form>
+    <div id="sync-account" hidden>
+      <p id="sync-account-email"></p>
+      <div class="actions"><button class="primary" id="sync-now">同步此设备</button><button id="sync-logout" class="secondary">退出登录</button></div>
+    </div>
+    <p id="sync-message" role="status"></p>
+  </dialog>
+  <dialog id="avatar-dialog" aria-labelledby="avatar-title">
+    <div class="heading"><h2 id="avatar-title">战报头像</h2><button class="plain" data-close>关闭</button></div>
+    <p class="label">从手机相册选择已保存的微信头像。所选图片将显示在首页和战报中，并随备份保存。</p>
+    <label for="avatar-file">选择头像图片</label>
+    <input type="file" id="avatar-file" accept="image/*">
+    <p id="avatar-message" role="status"></p>
+    <button id="remove-avatar" class="secondary" hidden>移除头像</button>
+  </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title">
+    <form id="rename-form">
+      <h2 id="rename-title">编辑项目</h2>
+      <label for="core-name">核心必做</label>
+      <input id="core-name" required maxlength="40" pattern=".*\S.*">
+      <label for="bonus-one-name">选做加分一</label>
+      <input id="bonus-one-name" required maxlength="40" pattern=".*\S.*">
+      <label for="bonus-two-name">选做加分二</label>
+      <input id="bonus-two-name" required maxlength="40" pattern=".*\S.*">
+      <div class="actions"><button type="button" class="secondary" data-close>取消</button><button class="primary">保存</button></div>
+    </form>
+  </dialog>
+  <dialog id="retro-dialog" aria-labelledby="retro-title">
+    <h2 id="retro-title">补记达标</h2>
+    <p id="retro-detail"></p>
+    <div class="actions"><button class="secondary" data-close>关闭</button><button id="retro-save" class="primary">补记达标</button></div>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <div class="heading"><h2 id="backup-title">数据备份与恢复</h2><button class="plain" data-close>关闭</button></div>
+    <label for="backup-text">备份 JSON</label>
+    <textarea id="backup-text" rows="6" spellcheck="false"></textarea>
+    <div class="actions"><button id="copy-backup" class="secondary">复制备份</button><button id="download-backup" class="secondary">下载 JSON</button></div>
+    <label for="import-text">粘贴备份 JSON，或选择备份文件</label>
+    <input type="file" id="import-file" accept=".json,application/json">
+    <textarea id="import-text" rows="3" spellcheck="false"></textarea>
+    <p id="import-message" role="status"></p>
+    <button id="restore" class="primary">恢复并替换</button>
+  </dialog>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>
