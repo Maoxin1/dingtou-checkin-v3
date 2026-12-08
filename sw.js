@@ -1,4 +1,4 @@
-const CACHE = 'dingtou-v3-shell-7';
+const CACHE = 'dingtou-v3-shell-8';
 const ASSETS = ['./index.html', './style.css', './state.js', './app.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './sync-data.js', './sync-client.js'];
 const SHELL = new URL('./index.html', self.registration.scope).href;
