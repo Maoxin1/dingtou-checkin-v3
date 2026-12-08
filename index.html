@@ -116,10 +116,12 @@
   <dialog id="avatar-dialog" aria-labelledby="avatar-title">
     <div class="heading"><h2 id="avatar-title">战报头像</h2><button class="plain" data-close>关闭</button></div>
     <p class="label">从手机相册选择已保存的微信头像。所选图片将显示在首页和战报中，并随备份保存。</p>
-    <label for="avatar-file">选择头像图片</label>
-    <input type="file" id="avatar-file" accept="image/*">
+    <div class="actions">
+      <button type="button" id="choose-avatar" class="primary" autofocus>从相册选择</button>
+      <button type="button" id="remove-avatar" class="secondary" hidden>移除头像</button>
+    </div>
+    <input type="file" id="avatar-file" accept="image/*" hidden>
     <p id="avatar-message" role="status"></p>
-    <button id="remove-avatar" class="secondary" hidden>移除头像</button>
   </dialog>
   <dialog id="rename-dialog" aria-labelledby="rename-title">
     <form id="rename-form">

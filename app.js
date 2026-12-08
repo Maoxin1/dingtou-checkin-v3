@@ -353,13 +353,21 @@
   avatarImage.addEventListener('load', () => {
     if (!$('poster').hidden) drawPoster();
   });
-  $('avatar-settings').addEventListener('click', () => {
-    $('avatar-file').value = '';
+  const avatarFile = $('avatar-file');
+  const chooseAvatar = $('choose-avatar');
+  const avatarDialog = $('avatar-dialog');
+  function openAvatarPicker() {
+    avatarFile.value = '';
     $('avatar-message').textContent = '';
-    $('avatar-dialog').showModal();
+    avatarFile.click();
+  }
+  $('avatar-settings').addEventListener('click', () => {
+    avatarDialog.showModal();
+    openAvatarPicker();
   });
-  $('avatar-dialog').addEventListener('close', () => { avatarSelection++; });
-  $('avatar-file').addEventListener('change', async event => {
+  chooseAvatar.addEventListener('click', openAvatarPicker);
+  avatarDialog.addEventListener('close', () => { avatarSelection++; });
+  avatarFile.addEventListener('change', async event => {
     const file = event.target.files[0];
     if (!file) return;
     const selection = ++avatarSelection;
@@ -394,13 +402,13 @@
   });
   $('remove-avatar').addEventListener('click', async () => {
     avatarSelection++;
-    $('avatar-file').value = '';
+    avatarFile.value = '';
     await transact(() => {
       delete state.avatar;
       return true;
     });
     $('avatar-message').textContent = warning ? '头像已移除，请及时导出备份。' : '头像已移除';
-    $('avatar-file').focus();
+    chooseAvatar.focus();
   });
   $('edit-habits').addEventListener('click', () => {
     nameInputs.forEach((input, index) => {

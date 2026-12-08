@@ -40,7 +40,7 @@ button:disabled { cursor: default; opacity: .52; }
 .avatar-button img { display: block; border-radius: inherit; }
 .avatar-edit { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--edge); border-radius: 50%; background: var(--card); color: var(--accent); font-weight: 650; line-height: 1; }
 #avatar-dialog .label { margin-top: 4px; }
-#avatar-message:not(:empty), #remove-avatar { margin-top: 8px; }
+#avatar-message:not(:empty) { margin-top: 8px; }
 #sync-message:not(:empty), #sync-account-email { margin-top: 8px; overflow-wrap: anywhere; }
 footer > div { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .themes { display: flex; padding: 3px; border: 1px solid var(--edge); border-radius: 11px; background: var(--alt); flex-shrink: 0; }
