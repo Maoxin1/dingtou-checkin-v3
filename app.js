@@ -236,7 +236,7 @@
       ctx.drawImage(avatarImage, 64, 54, 54, 54);
       ctx.restore();
     }
-    write('定投清单', hasAvatar ? 130 : 64, 88, 22, colors.accent, 700);
+    write('日有所积', hasAvatar ? 130 : 64, 88, 22, colors.accent, 700);
     const stamp = stage(streak) + ' · 连续 ' + streak + ' 天';
     size(16, 650);
     const stampWidth = ctx.measureText(stamp).width + 28;
@@ -444,7 +444,7 @@
     if (!entry?.core) return;
     const { done, streak } = D.stats(state, today);
     const bonus = state.names.slice(1).filter((_, index) => entry.bonus[index]);
-    const text = [`定投打卡 ${done}/28 · ${statusNames[D.status(state, today)]}`, state.names[0],
+    const text = [`日有所积 · ${done}/28 · ${statusNames[D.status(state, today)]}`, state.names[0],
       bonus.length && bonus.join(' + '), entry.note.trim() && `「${entry.note.trim()}」`,
       `连续 ${streak} 天 · ${stage(streak)} · bymantou.com`].filter(Boolean).join('\n');
     if (await copy(text)) {
@@ -498,7 +498,7 @@
     try {
       restored = D.readBackup($('import-text').value.trim());
     } catch {
-      $('import-message').textContent = '备份无效，请检查定投清单 v3 的 JSON。';
+      $('import-message').textContent = '备份无效，请选择已导出的 JSON 备份。';
       return;
     }
     if (!confirm('用备份替换此浏览器的打卡记录和设置？')) return;

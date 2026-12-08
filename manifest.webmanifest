@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "定投清单 v3",
-  "short_name": "定投清单",
+  "name": "日有所积",
+  "short_name": "日有所积",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
