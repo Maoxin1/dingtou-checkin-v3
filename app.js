@@ -200,7 +200,10 @@
     };
     const coreLines = lines('✓  ' + state.names[0], 23, 474);
     const bonusLines = superDay ? lines('★  ' + bonus.join(' · '), 20, 474) : [];
-    const noteLines = entry.note.trim() ? lines('「' + entry.note.trim() + '」', 22, 512) : [];
+    const note = entry.note.trim();
+    const noteLines = note
+      ? ('「' + note + '」').split(/\r\n?|\n/).flatMap(paragraph => paragraph ? lines(paragraph, 22, 512) : [''])
+      : [];
     const coreHeight = coreLines.length * 31 + 21;
     const bonusHeight = superDay ? bonusLines.length * 28 + 18 : 0;
     const height = 431 + coreHeight + (superDay ? bonusHeight + 10 : 0) +
@@ -350,6 +353,102 @@
   $('note').addEventListener('blur', render);
   document.querySelectorAll('[data-close]').forEach(button =>
     button.addEventListener('click', () => button.closest('dialog').close()));
+
+  const draftDialog = $('draft-dialog');
+  const draftText = $('draft-text');
+  const draftReuse = $('draft-reuse');
+  const draftCopy = $('draft-copy');
+  const draftCheckin = $('draft-checkin');
+  const draftStatus = $('draft-status');
+  const draftKey = KEY + '.last-wechat-text';
+  let draftDate;
+  let lastDraft = '';
+
+  function draftMessage(message) {
+    draftStatus.textContent = message;
+    draftStatus.hidden = !message;
+  }
+
+  function updateDraftButtons() {
+    const hasText = Boolean(draftText.value.trim());
+    draftReuse.disabled = hasText || !lastDraft;
+    draftCopy.disabled = draftCheckin.disabled = !hasText || draftText.readOnly;
+  }
+
+  function openDraft() {
+    if (draftDialog.open) return;
+    const date = D.localDate();
+    if (date !== draftDate) draftText.value = '';
+    draftDate = date;
+    draftMessage('');
+    try {
+      lastDraft = localStorage.getItem(draftKey) ?? '';
+    } catch {
+      lastDraft = '';
+      draftMessage('无法读取浏览器保存的文案，可以先手动粘贴。');
+    }
+    updateDraftButtons();
+    draftDialog.showModal();
+  }
+
+  $('draft-open').addEventListener('click', openDraft);
+
+  draftText.addEventListener('input', () => {
+    draftMessage('');
+    updateDraftButtons();
+  });
+
+  draftReuse.addEventListener('click', () => {
+    if (draftText.value.trim()) return;
+    draftText.value = lastDraft;
+    updateDraftButtons();
+    draftText.focus();
+  });
+
+  async function copyDraft(withCheckin) {
+    const text = draftText.value;
+    if (!text.trim()) return;
+    const date = D.localDate();
+    let saved = false;
+    try {
+      localStorage.setItem(draftKey, text);
+      lastDraft = text;
+      saved = true;
+    } catch {
+      // Copy remains available when the browser disallows local storage.
+    }
+    draftText.readOnly = true;
+    updateDraftButtons();
+    try {
+      const copying = copy(text, draftText);
+      const recording = withCheckin ? transact(() => {
+        if (date !== today || state.days[date]?.core) return false;
+        return D.putDay(state, date, { core: true }, today);
+      }).then(() => !warning && Boolean(state.days[date]?.core), () => false) : null;
+      const copied = await copying;
+      const recorded = await recording;
+      if (!copied) {
+        draftText.focus();
+        draftText.select();
+      }
+      draftMessage([
+        withCheckin && (recorded ? '今日已打卡' : '今日打卡未保存'),
+        copied ? '已复制文案' : '请手动复制选中的文案',
+        saved ? '' : '浏览器未保存本次文案'
+      ].filter(Boolean).join('。'));
+    } finally {
+      draftText.readOnly = false;
+      updateDraftButtons();
+    }
+  }
+
+  draftCopy.addEventListener('click', () => void copyDraft(false));
+  draftCheckin.addEventListener('click', () => void copyDraft(true));
+  $('draft-progress').addEventListener('click', () => {
+    draftDialog.close();
+    $('make-poster').scrollIntoView({ block: 'center' });
+  });
+
   avatarImage.addEventListener('load', () => {
     if (!$('poster').hidden) drawPoster();
   });
@@ -535,7 +634,13 @@
       });
     }
   };
+  function openLinkedDraft() {
+    if (location.hash === '#draft') openDraft();
+  }
+
+  window.addEventListener('hashchange', openLinkedDraft);
   refresh();
+  openLinkedDraft();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(error => console.warn('离线缓存注册失败', error));
   }

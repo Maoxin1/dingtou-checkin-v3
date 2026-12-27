@@ -53,11 +53,12 @@
             <button class="habit-toggle" data-habit="2" aria-pressed="false"><span class="mark" aria-hidden="true">+</span><strong id="habit-2"></strong></button>
           </div>
         </div>
-        <label class="label" for="note">一句话启发 <span>· 选填</span></label>
-        <input id="note" placeholder="今天有什么启发？" maxlength="140">
+        <label class="label" for="note">今日启发 <span>· 选填</span></label>
+        <textarea id="note" rows="3" placeholder="今天有什么启发？" maxlength="140"></textarea>
         <div class="actions">
           <button id="copy" class="secondary" disabled>复制极简文案</button>
           <button id="make-poster" class="primary" disabled>生成微信战报</button>
+          <button id="draft-open" class="secondary" type="button">编辑打卡文案</button>
         </div>
       </section>
 
@@ -93,6 +94,20 @@
       <div><button id="sync-open" class="plain">跨设备同步</button><button id="backup" class="plain">数据备份 / 恢复</button></div>
     </footer>
   </main>
+
+  <dialog id="draft-dialog" aria-labelledby="draft-title">
+    <div class="heading"><h2 id="draft-title">微信打卡文案</h2><button class="plain" data-close>关闭</button></div>
+    <label for="draft-text">文案</label>
+    <textarea id="draft-text" rows="8" placeholder="第一次可以粘贴你以前发过的一条打卡" aria-describedby="draft-help"></textarea>
+    <p id="draft-help" class="label">复制时保存在此浏览器，供下次沿用。清空编辑框后可重新带入。</p>
+    <div class="actions">
+      <button id="draft-reuse" class="secondary" type="button" disabled>沿用上次</button>
+      <button id="draft-copy" class="secondary" type="button" disabled>复制文案</button>
+      <button id="draft-checkin" class="primary" type="button" disabled>打卡并复制</button>
+      <button id="draft-progress" class="plain" type="button">查看进度与战报</button>
+    </div>
+    <p id="draft-status" class="label" role="status" hidden></p>
+  </dialog>
 
   <dialog id="sync-dialog" aria-labelledby="sync-title">
     <div class="heading"><h2 id="sync-title">跨设备同步</h2><button class="plain" data-close>关闭</button></div>
