@@ -2,9 +2,27 @@
 
 本地优先的打卡清单。核心必做、可选项、28 天热力图、缓冲、补卡、微信战报和 JSON 备份可以离线使用。
 
+[生成今天的战报](https://checkin.bymantou.com/) · [直接编辑微信打卡文案](https://checkin.bymantou.com/#draft)
+
+第一次粘贴自己的打卡格式。「复制文案」只复制文字，「打卡并复制」同时记下今天的进度。同一天重复操作只计一次。下次在同一浏览器打开空白编辑框，点「沿用上次」即可接着写。
+
+上次复制的文案单独保存在当前浏览器，不随打卡备份或账号同步迁移。[旧版定投清单](https://dca.bymantou.com/editor)有独立记录，想继续用原来的三项记录可以直接打开旧版。
+
 ## 本地使用
 
 直接打开 `index.html`。使用本机 HTTP 静态服务器可以验证 PWA 缓存。运行 `node --test` 验证日期、缓冲和同步合并。
+
+## 发布前检查
+
+用 Node.js 24 运行 `node --test` 和 `node build.mjs`。如需验证手机交互，在临时工作副本中安装 Playwright 和 Chromium，再执行以下命令。
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node scripts/check-draft.mjs
+```
+
+检查使用构建产物和临时浏览器，所有同步接口均在本机模拟。发布前另行确认线上服务配置与回退版本。2026-12-27 已逐字节核对正式站的 10 个前端文件，服务端实现仍以仓库记录为准。
 
 ## 可选邮箱同步
 
